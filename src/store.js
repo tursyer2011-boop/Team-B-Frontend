@@ -1,5 +1,6 @@
 // Accounts and per-user data: in this browser (default) or on the SalykSana backend (VITE_API_URL).
 import { YEAR, CUR_M } from './data.js';
+import { L, t } from './i18n.js';
 
 const USERS = 'salyksana_users', SESSION = 'salyksana_session', DATA = 'salyksana_d2_';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -47,10 +48,10 @@ async function api(method, url, body) {
       method, headers: { 'Content-Type': 'application/json', ...(s?.token && { Authorization: 'Bearer ' + s.token }) },
       body: body === undefined ? undefined : JSON.stringify(body)
     });
-  } catch { throw new Error('Серверге қосылу мүмкін болмады. Интернетті немесе серверді тексеріңіз'); }
+  } catch { throw new Error(L('Серверге қосылу мүмкін болмады. Интернетті немесе серверді тексеріңіз', 'Не удалось подключиться к серверу. Проверьте интернет или сервер')); }
   const json = r.status === 204 ? null : await r.json().catch(() => ({}));
   if (r.status === 401 && s?.token && !url.startsWith('/auth/')) { localStorage.removeItem(API_SESSION); location.reload(); }
-  if (!r.ok) throw Object.assign(new Error(json?.error || 'Сервер қатесі (' + r.status + ')'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(json?.error ? t(json.error) : L('Сервер қатесі (', 'Ошибка сервера (') + r.status + ')'), { status: r.status });
   return json;
 }
 
@@ -91,7 +92,11 @@ export function sessionUser() {
   if (!s) return null;
   return read(USERS, {})[s.id]?.user || null;
 }
-export const endSession = () => { localStorage.removeItem(SESSION); localStorage.removeItem(API_SESSION); };
+export const endSession = () => {
+  const s = read(API_SESSION, null);
+  if (API && s?.token) fetch(API_URL + '/api/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.token } }).catch(() => {});
+  localStorage.removeItem(SESSION); localStorage.removeItem(API_SESSION);
+};
 
 export async function register({ name, email, pass, entity }) {
   if (API) {
@@ -100,7 +105,7 @@ export async function register({ name, email, pass, entity }) {
     return r.user;
   }
   const id = email.trim().toLowerCase(), users = read(USERS, {});
-  if (users[id]) throw new Error('Бұл пошта бұрын тіркелген. «Кіру» бетін пайдаланыңыз');
+  if (users[id]) throw new Error(t('Бұл пошта бұрын тіркелген. «Кіру» бетін пайдаланыңыз'));
   const user = { id, name: name.trim(), email: id, entity, regime: 'simp', biz: '', iin: '', phone: '' };
   users[id] = { user, hash: await hash(pass) };
   write(USERS, users); write(DATA + id, emptyData()); write(SESSION, { id });
@@ -114,8 +119,8 @@ export async function login({ email, pass }) {
     return r.user;
   }
   const id = email.trim().toLowerCase(), rec = read(USERS, {})[id];
-  if (!rec) throw new Error('Мұндай аккаунт табылмады. Алдымен тіркеліңіз');
-  if (rec.hash !== await hash(pass)) throw new Error('Құпиясөз қате');
+  if (!rec) throw new Error(t('Мұндай аккаунт табылмады. Алдымен тіркеліңіз'));
+  if (rec.hash !== await hash(pass)) throw new Error(t('Құпиясөз қате'));
   write(SESSION, { id });
   return rec.user;
 }
@@ -140,4 +145,13 @@ export async function chat(userId, messages) {
   if (isLocal(userId)) throw new Error('local');
   const { text } = await api('POST', '/ai/chat', { messages });
   return text;
+}
+
+/** Changes the account password (server mode or a local account). */
+export async function changePassword(userId, current, next) {
+  if (userId === DEMO_ID) throw new Error(L('Демо аккаунттың құпиясөзін өзгертуге болмайды', 'Пароль демо-аккаунта изменить нельзя'));
+  if (API) { await api('PUT', '/me/password', { current, new: next }); return; }
+  const users = read(USERS, {}), rec = users[userId];
+  if (!rec || rec.hash !== await hash(current)) throw new Error(t('Ағымдағы құпиясөз қате'));
+  rec.hash = await hash(next); write(USERS, users);
 }

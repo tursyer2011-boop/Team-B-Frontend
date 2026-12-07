@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { fmt, MON, MONF } from './data.js';
+import { L as tr, t as tv } from './i18n.js';
 
 // Smooth path through points (Catmull-Rom → cubic Bézier).
 function smooth(pts) {
@@ -36,7 +37,7 @@ export function Sparkline({ values, color = 'var(--color-accent)', height = 44 }
   );
 }
 
-const compact = v => (v >= 1e6 ? (v / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + ' млн' : v >= 1e3 ? Math.round(v / 1e3) + ' мың' : String(Math.round(v)));
+const compact = v => (v >= 1e6 ? (v / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + ' млн' : v >= 1e3 ? Math.round(v / 1e3) + tr(' мың', ' тыс.') : String(Math.round(v)));
 
 /** Two-series area/line chart with a hover crosshair and tooltip. */
 export function TrendChart({ series, year, height = 240 }) {
@@ -44,7 +45,7 @@ export function TrendChart({ series, year, height = 240 }) {
   const n = series[0].values.length;
   const [hover, setHover] = useState(n - 1);
   const W = 640, H = height, L = 52, R = 12, T = 12, B = 28;
-  const raw = Math.max(1, ...series.flatMap(s => s.values));
+  const raw = Math.max(1e5, ...series.flatMap(s => s.values)); // empty chart still gets a readable 0–100k scale
   const step = Math.pow(10, Math.floor(Math.log10(raw))), mx = Math.ceil(raw / step) * step;
   const x = i => (n === 1 ? L + (W - L - R) / 2 : L + (i / (n - 1)) * (W - L - R));
   const y = v => T + (1 - v / mx) * (H - T - B);
@@ -59,7 +60,7 @@ export function TrendChart({ series, year, height = 240 }) {
 
   return (
     <div style={{ position: 'relative' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', touchAction: 'pan-y' }} onMouseMove={onMove} onTouchStart={e => onMove(e.touches[0] ? { currentTarget: e.currentTarget, clientX: e.touches[0].clientX } : e)} role="img" aria-label="Табыс пен шығыс динамикасы">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', touchAction: 'pan-y' }} onMouseMove={onMove} onTouchStart={e => onMove(e.touches[0] ? { currentTarget: e.currentTarget, clientX: e.touches[0].clientX } : e)} role="img" aria-label={tr('Табыс пен шығыс динамикасы', 'Динамика доходов и расходов')}>
         <defs>
           {series.map((s, k) => (
             <linearGradient key={k} id={`tg${id}${k}`} x1="0" x2="0" y1="0" y2="1">
@@ -104,16 +105,16 @@ export function TrendChart({ series, year, height = 240 }) {
   );
 }
 
-export const CAT_COLORS = ['#3b82f6', '#4fc9dc', '#7c9cf5', '#2a68d6', '#93bfff', '#5eead4', '#a5b4fc', '#64748b'];
+export const CAT_COLORS = ['#22c08a', '#e8b65a', '#5fb3d9', '#d9775f', '#a58be0', '#8fd16a', '#e08cb8', '#78857e'];
 
 /** Donut with a centre total and a percentage legend. */
-export function Donut({ data, size = 180, centerLabel = 'Барлығы' }) {
+export function Donut({ data, size = 180, centerLabel = tr('Барлығы', 'Всего') }) {
   const total = data.reduce((a, d) => a + d.value, 0);
   const r = 70, sw = 22, C = 2 * Math.PI * r;
   let acc = 0;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-      <svg viewBox="0 0 180 180" width={size} height={size} role="img" aria-label="Шығыс құрылымы">
+      <svg viewBox="0 0 180 180" width={size} height={size} role="img" aria-label={tr('Шығыс құрылымы', 'Структура расходов')}>
         <circle cx="90" cy="90" r={r} fill="none" stroke="var(--color-neutral-800)" strokeWidth={sw} />
         {total > 0 && data.map((d, i) => {
           const len = (d.value / total) * C, gap = data.length > 1 ? 2 : 0;
@@ -128,7 +129,7 @@ export function Donut({ data, size = 180, centerLabel = 'Барлығы' }) {
         {data.map(d => (
           <div key={d.label} style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
             <span style={{ width: 9, height: 9, borderRadius: '50%', background: d.color, flex: 'none' }} />
-            <span style={{ color: 'var(--color-neutral-300)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{d.label}</span>
+            <span style={{ color: 'var(--color-neutral-300)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{tv(d.label)}</span>
             <span className="num" style={{ color: 'var(--color-neutral-400)' }}>{total ? Math.round((d.value / total) * 100) : 0}%</span>
           </div>
         ))}

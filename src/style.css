@@ -1,34 +1,39 @@
-/* SalykSana theme: Nocturne system retuned to a navy ground with a blue accent and a cyan second series. */
+/* SalykSana theme: graphite ground, emerald accent (money that is in order) and warm gold as the second series. */
 :root {
-  --color-bg: #0a1324; --color-surface: #111c33; --color-text: #e8eef8; --color-accent: #3b82f6;
-  --color-divider: color-mix(in srgb, #c2d4f0 12%, transparent);
-  --color-neutral-100: #eef2f8; --color-neutral-200: #dbe2ee; --color-neutral-300: #bcc7d9; --color-neutral-400: #96a3bb; --color-neutral-500: #74819a; --color-neutral-600: #57637b; --color-neutral-700: #3e4960; --color-neutral-800: #253049; --color-neutral-900: #172138;
-  --color-accent-100: #e6f0ff; --color-accent-200: #c2dbff; --color-accent-300: #93bfff; --color-accent-400: #60a0fb; --color-accent-500: #3b82f6; --color-accent-600: #2a68d6; --color-accent-700: #1f4fa8; --color-accent-800: #173a7a; --color-accent-900: #0f2652;
-  --color-accent-2: #4fc9dc;
-  --shadow-sm: 0 0 0 1px rgba(120,160,230,.12), 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.30);
-  --shadow-md: 0 0 0 1px rgba(120,160,230,.18), 0 1px 0 rgba(255,255,255,.05) inset, 0 12px 32px rgba(0,0,0,.45);
-  --shadow-lg: 0 0 0 1px rgba(120,160,230,.24), 0 24px 60px rgba(0,0,0,.6);
+  --color-bg: #0b0f0d; --color-surface: #131a17; --color-text: #edf2ef; --color-accent: #22c08a;
+  --color-divider: color-mix(in srgb, #d6e5dc 11%, transparent);
+  --color-neutral-100: #f0f4f1; --color-neutral-200: #dce4df; --color-neutral-300: #bfcac4; --color-neutral-400: #9aa7a0; --color-neutral-500: #78857e; --color-neutral-600: #5a6660; --color-neutral-700: #414c46; --color-neutral-800: #27302b; --color-neutral-900: #1a211d;
+  --color-accent-100: #e2fbf0; --color-accent-200: #b6f1d8; --color-accent-300: #7ee3b8; --color-accent-400: #45d199; --color-accent-500: #22c08a; --color-accent-600: #179a6e; --color-accent-700: #127555; --color-accent-800: #0e523d; --color-accent-900: #0a3528;
+  --color-accent-2: #e8b65a;
+  --color-accent-2-100: #fdf3df; --color-accent-2-200: #f8e1b0; --color-accent-2-300: #f1cb7f; --color-accent-2-400: #ebbd66; --color-accent-2-500: #e8b65a; --color-accent-2-600: #c48f34; --color-accent-2-700: #966b24; --color-accent-2-800: #634718; --color-accent-2-900: #3b2a0f;
+  --shadow-sm: 0 0 0 1px rgba(214,229,220,.07), 0 1px 0 rgba(255,255,255,.035) inset, 0 8px 24px rgba(0,0,0,.32);
+  --shadow-md: 0 0 0 1px rgba(214,229,220,.11), 0 1px 0 rgba(255,255,255,.05) inset, 0 14px 34px rgba(0,0,0,.45);
+  --shadow-lg: 0 0 0 1px rgba(214,229,220,.16), 0 24px 60px rgba(0,0,0,.6);
   --radius-lg: 18px;
-  --warn: #f2b84b;
-  --ai-grad: conic-gradient(from 200deg, var(--color-accent-300), var(--color-accent-700), var(--color-accent-2), var(--color-accent-300));
+  --warn: #f2994a;
+  --ai-grad: conic-gradient(from 200deg, var(--color-accent-300), var(--color-accent-600), var(--color-accent-2), var(--color-accent-300));
 }
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh;
   background:
-    radial-gradient(1000px 600px at 10% -10%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
-    radial-gradient(800px 600px at 100% 110%, color-mix(in srgb, var(--color-accent-2) 7%, transparent), transparent 70%),
-    linear-gradient(180deg, #0d1830, var(--color-bg) 60%);
+    radial-gradient(900px 560px at 8% -12%, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 70%),
+    radial-gradient(760px 520px at 102% 108%, color-mix(in srgb, var(--color-accent-2) 7%, transparent), transparent 70%),
+    linear-gradient(180deg, #0e1412, var(--color-bg) 55%);
   background-attachment: fixed;
 }
 a { color: var(--color-accent-400); } a:hover { color: var(--color-accent-300); }
 select.input { appearance: auto; }
+select.input option { background: var(--color-surface); color: var(--color-text); }
 input[type=range] { accent-color: var(--color-accent); }
 input[type=number]::-webkit-inner-spin-button { opacity: .4; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--color-neutral-800); border-radius: 99px; border: 2px solid var(--color-bg); }
+::-webkit-scrollbar-track { background: transparent; }
 
 @keyframes ssFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes ssDot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-@keyframes ssGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,.40); } 50% { box-shadow: 0 0 0 8px rgba(59,130,246,0); } }
+@keyframes ssGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,192,138,.40); } 50% { box-shadow: 0 0 0 8px rgba(34,192,138,0); } }
 
 .fade { animation: ssFade .35s ease both; }
 .num { font-variant-numeric: tabular-nums; }
@@ -62,3 +67,18 @@ input[type=number]::-webkit-inner-spin-button { opacity: .4; }
 .h-accent:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent) !important; color: var(--color-neutral-100); }
 .h-cal:hover { border-color: var(--color-accent-700) !important; }
 .ss-chip:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+
+/* Regime comparison: form + results; side by side only when there is room for three result cards. */
+.cmp-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.cmp-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+@container cmp (min-width: 980px) { .cmp-grid { grid-template-columns: 360px minmax(0, 1fr); } }
+@container cmp (min-width: 640px) and (max-width: 979px) { .cmp-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cmp-wrap { container: cmp / inline-size; }
+.nowrap { white-space: nowrap; }
+
+/* Primary buttons: soft emerald fill instead of a bare outline. */
+.btn-primary { background: color-mix(in srgb, var(--color-accent) 14%, transparent); color: var(--color-accent-200); border-color: color-mix(in srgb, var(--color-accent) 70%, transparent); }
+.btn-primary:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); color: var(--color-accent-100); }
+.btn { transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.ss-card { transition: box-shadow .2s ease; }
+.tag-accent { background: color-mix(in srgb, var(--color-accent) 18%, transparent); color: var(--color-accent-200); }

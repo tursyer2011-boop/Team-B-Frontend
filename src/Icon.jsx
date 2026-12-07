@@ -5,7 +5,8 @@ import {
   ShieldAlert, FileDown, Download, ChevronLeft, ChevronRight, RotateCcw, SendHorizontal,
   MessageCircleQuestion, CloudUpload, Search, Trash2, Lock, Maximize2, CircleCheck, House,
   Calculator, ChartNoAxesColumn, CalendarDays, FolderOpen, UserRound, AlarmClock, FileCheck,
-  Activity, Percent, Landmark, BellPlus, ArrowLeftRight, Plus, TrendingDown, Inbox, Pencil
+  Activity, Percent, Landmark, BellPlus, ArrowLeftRight, Plus, TrendingDown, Inbox, Pencil,
+  Trophy, Scale, Users, KeyRound, FileText, BadgeCheck, Zap, Target, CircleX
 } from 'lucide-react';
 
 const MAP = {
@@ -20,7 +21,9 @@ const MAP = {
   calculator: Calculator, 'chart-no-axes-column': ChartNoAxesColumn, 'calendar-days': CalendarDays,
   'folder-open': FolderOpen, 'user-round': UserRound, 'alarm-clock': AlarmClock, 'file-check': FileCheck,
   activity: Activity, percent: Percent, landmark: Landmark, 'bell-plus': BellPlus,
-  'arrow-left-right': ArrowLeftRight, plus: Plus, 'trending-down': TrendingDown, inbox: Inbox, pencil: Pencil
+  'arrow-left-right': ArrowLeftRight, plus: Plus, 'trending-down': TrendingDown, inbox: Inbox, pencil: Pencil,
+  trophy: Trophy, scale: Scale, users: Users, 'key-round': KeyRound, 'file-text': FileText, 'badge-check': BadgeCheck,
+  zap: Zap, target: Target, 'circle-x': CircleX
 };
 
 export default function Icon({ name, size = 18, stroke = 1.75, style }) {
