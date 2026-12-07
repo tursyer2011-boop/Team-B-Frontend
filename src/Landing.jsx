@@ -4,11 +4,23 @@ import Compare from './Compare.jsx';
 import { fmtM, VAT_T } from './data.js';
 import { L, getLang } from './i18n.js';
 
-export function Logo({ size = 34, radius = 10, font = 17, text = 17, shadow }) {
+export function LogoMark({ size = 34 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" style={{ flex: 'none', display: 'block' }}>
+      <defs>
+        <linearGradient id="ssMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4ade80" /><stop offset="1" stopColor="#16a34a" /></linearGradient>
+      </defs>
+      <path d="M29 6.5H16.5a8.25 8.25 0 0 0 0 16.5h7a4.25 4.25 0 0 1 0 8.5H10" fill="none" stroke="url(#ssMark)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="30.5" cy="31.5" r="3.4" fill="#4ade80" />
+    </svg>
+  );
+}
+
+export function Logo({ size = 34, text = 17 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <div className="ss-logo" style={{ width: size, height: size, borderRadius: radius, fontSize: font, boxShadow: shadow }}>S</div>
-      {text ? <div style={{ fontSize: text, fontWeight: 500, letterSpacing: '-0.01em' }}>Salyk<span style={{ color: 'var(--color-accent)' }}>Sana</span></div> : null}
+      <LogoMark size={size} />
+      {text ? <div style={{ fontSize: text + 3, fontWeight: 700, letterSpacing: '-0.02em', color: '#fff' }}>SalykSana</div> : null}
     </div>
   );
 }
@@ -17,10 +29,10 @@ export function Logo({ size = 34, radius = 10, font = 17, text = 17, shadow }) {
 export function LangSwitch({ onChange, compact }) {
   const cur = getLang();
   return (
-    <div className="ss-seg" role="group" aria-label={L('Тіл', 'Язык')} style={{ background: 'var(--color-surface)', boxShadow: 'var(--shadow-sm)', flex: 'none' }}>
+    <div className="ss-seg" role="group" aria-label={L('Тіл', 'Язык')} style={{ flex: 'none' }}>
       {[['kk', 'ҚАЗ'], ['ru', 'РУС']].map(([k, l]) => (
         <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={cur === k} lang={k}
-          style={{ padding: compact ? '6px 8px' : '7px 10px', fontSize: 12, letterSpacing: '.03em', background: cur === k ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)' : 'transparent', color: cur === k ? 'var(--color-accent-200)' : 'var(--color-neutral-400)' }}>{l}</button>
+          style={{ padding: compact ? '6px 8px' : '7px 10px', fontSize: 12, letterSpacing: '.03em', background: cur === k ? 'var(--color-accent-600)' : 'transparent', color: cur === k ? '#fff' : 'var(--color-neutral-400)', fontWeight: 600 }}>{l}</button>
       ))}
     </div>
   );
@@ -78,7 +90,7 @@ export default function Landing({ onLogin, onRegister, onDemo, onLang, isMobile 
           {!isMobile && <a href="#pricing" style={navLink}>{L('Тарифтер', 'Тарифы')}</a>}
           <LangSwitch onChange={onLang} compact={isMobile} />
           <button className="btn btn-secondary" onClick={onLogin} style={{ minHeight: 40 }}>{L('Кіру', 'Войти')}</button>
-          <button className="btn btn-primary" onClick={onRegister} style={{ minHeight: 40, background: 'color-mix(in srgb, var(--color-accent) 12%, transparent)' }}>{L('Тіркелу', 'Регистрация')}</button>
+          <button className="btn btn-primary" onClick={onRegister} style={{ minHeight: 40 }}>{L('Тіркелу', 'Регистрация')}</button>
         </div>
       </header>
 
@@ -96,7 +108,7 @@ export default function Landing({ onLogin, onRegister, onDemo, onLang, isMobile 
 
       <section id="compare" style={{ ...section, scrollMarginTop: 80 }}>
         <Compare actions={() => <>
-          <button className="btn btn-primary" onClick={onRegister} style={{ minHeight: 46, fontSize: 15, background: 'color-mix(in srgb, var(--color-accent) 12%, transparent)' }}>{L('Тіркеліп, айналымды бақылау', 'Зарегистрироваться и следить за оборотом')}<Icon name="arrow-right" size={16} /></button>
+          <button className="btn btn-primary" onClick={onRegister} style={{ minHeight: 46, fontSize: 15 }}>{L('Тіркеліп, айналымды бақылау', 'Зарегистрироваться и следить за оборотом')}<Icon name="arrow-right" size={16} /></button>
           <button className="btn btn-secondary" onClick={onDemo} style={{ minHeight: 46 }}>{L('Демо кабинетті қарау', 'Посмотреть демо-кабинет')}</button>
         </>} />
       </section>

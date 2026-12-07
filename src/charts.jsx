@@ -137,3 +137,21 @@ export function Donut({ data, size = 180, centerLabel = tr('Барлығы', 'В
     </div>
   );
 }
+
+/** Paired bars per quarter (income green, expense gold) with value labels on hover. */
+export function QuarterBars({ inc, exp, labels, height = 190 }) {
+  const mx = Math.max(1, ...inc, ...exp);
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, height, padding: '0 4px', background: 'linear-gradient(to top, var(--line) 1px, transparent 1px) 0 0 / 100% 25%' }}>
+      {labels.map((l, i) => (
+        <div key={l} style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: '100%', width: '100%', justifyContent: 'center' }} title={l + ': ' + fmt(inc[i]) + ' / ' + fmt(exp[i])}>
+            <div style={{ width: '38%', maxWidth: 22, height: Math.max(inc[i] / mx * 100, inc[i] ? 2 : 0) + '%', borderRadius: '6px 6px 2px 2px', background: 'var(--color-accent-500)', transition: 'height .4s ease' }} />
+            <div style={{ width: '38%', maxWidth: 22, height: Math.max(exp[i] / mx * 100, exp[i] ? 2 : 0) + '%', borderRadius: '6px 6px 2px 2px', background: 'var(--color-accent-2)', transition: 'height .4s ease' }} />
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--color-neutral-500)', whiteSpace: 'nowrap' }}>{l}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
