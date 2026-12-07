@@ -635,6 +635,77 @@ function PasswordForm({ user, toast, onDone }) {
   );
 }
 
+/** Profile card: link the account to the Telegram bot for deadline and threshold reminders. */
+function TelegramCard({ user, toast }) {
+  const [tg, setTg] = useState(null);
+  const [waiting, setWaiting] = useState(false);
+  const local = !store.API || user.id === store.DEMO_ID;
+  useEffect(() => {
+    if (local) return;
+    let alive = true;
+    store.telegramStatus().then(s => alive && setTg(s)).catch(() => alive && setTg({ available: false }));
+    return () => { alive = false; };
+  }, [local]);
+  // After opening the bot, check every 3 s (up to 3 min) whether the account got linked.
+  useEffect(() => {
+    if (!waiting) return;
+    let n = 0;
+    const id = setInterval(async () => {
+      n += 1;
+      try {
+        const s = await store.telegramStatus();
+        if (s.connected) { setTg(s); setWaiting(false); toast(L('Telegram қосылды', 'Telegram подключён')); }
+      } catch { /* keep waiting */ }
+      if (n >= 60) setWaiting(false);
+    }, 3000);
+    return () => clearInterval(id);
+  }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const connect = async () => {
+    const w = window.open('', '_blank');
+    try {
+      const { url } = await store.telegramLink();
+      if (w) w.location.href = url; else window.location.href = url;
+      setWaiting(true);
+    } catch (e) { if (w) w.close(); toast(e.message); }
+  };
+  const disconnect = async () => {
+    try { await store.telegramUnlink(); setTg(s => ({ ...s, connected: false })); toast(L('Telegram ажыратылды', 'Telegram отключён')); }
+    catch (e) { toast(e.message); }
+  };
+
+  const points = [
+    L('Декларация мен төлем мерзімдері — 3 күн, 1 күн бұрын және сол күні', 'Сроки деклараций и платежей — за 3 дня, за 1 день и в день срока'),
+    L('ҚҚС шегіне немесе ЖД шегіне 70–100% жеткенде ескерту', 'Предупреждение при 70–100% порога НДС или лимита упрощёнки'),
+    L('Режимдерді салыстыру және AI-ға сұрақ — тікелей чатта', 'Сравнение режимов и вопросы AI — прямо в чате')
+  ];
+  return (
+    <div className="ss-card" style={{ gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="ss-iconbox" style={{ background: 'color-mix(in srgb, #2aa3df 18%, transparent)', color: '#6cc4ef' }}><Icon name="send-horizontal" size={17} /></div>
+        <div style={{ flex: 1 }}><div className="ss-title">Telegram</div><div className="ss-sub">{L('Еске салулар телефонға келеді', 'Напоминания приходят на телефон')}</div></div>
+        {tg?.connected && <span className="tag tag-accent">{L('Қосылған', 'Подключён')}</span>}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {points.map(x => <div key={x} style={{ display: 'flex', gap: 8, fontSize: 13, color: 'var(--color-neutral-300)', lineHeight: 1.45 }}><Icon name="check" size={14} style={{ marginTop: 3, color: 'var(--color-accent)' }} />{x}</div>)}
+      </div>
+      {local
+        ? <div className="ss-sub">{L('Telegram тек сервер режиміндегі тіркелген аккаунтқа қосылады.', 'Telegram подключается к зарегистрированному аккаунту в серверном режиме.')}</div>
+        : !tg ? <div className="ss-sub">{L('Тексеріліп жатыр…', 'Проверяем…')}</div>
+        : !tg.available ? <div className="ss-sub">{L('Бот әлі баптталмаған: серверде TELEGRAM_BOT_TOKEN жоқ.', 'Бот ещё не настроен: на сервере нет TELEGRAM_BOT_TOKEN.')}</div>
+        : tg.connected
+          ? <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <a className="btn btn-secondary" href={'https://t.me/' + tg.bot} target="_blank" rel="noreferrer" style={{ minHeight: 42, textDecoration: 'none' }}><Icon name="arrow-up-right" size={16} />@{tg.bot}</a>
+            <button className="btn btn-ghost" onClick={disconnect} style={{ minHeight: 42 }}>{L('Ажырату', 'Отключить')}</button>
+          </div>
+          : <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button className="btn btn-primary" onClick={connect} disabled={waiting} style={{ minHeight: 44 }}><Icon name="send-horizontal" size={16} />{L('Telegram қосу', 'Подключить Telegram')}</button>
+            {waiting && <span className="ss-sub">{L('Telegram-да «Start» батырмасын басыңыз…', 'Нажмите «Start» в Telegram…')}</span>}
+          </div>}
+    </div>
+  );
+}
+
 function Profile({ user, saveUser, logout, docCount, savedCalcs, prefs, setPrefs, toast }) {
   const [pf, setPfState] = useState(user);
   const [pwOpen, setPwOpen] = useState(false);
@@ -678,6 +749,7 @@ function Profile({ user, saveUser, logout, docCount, savedCalcs, prefs, setPrefs
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <TelegramCard user={user} toast={toast} />
         <div className="ss-card" style={{ gap: 4 }}>
           <div className="ss-title" style={{ marginBottom: 8 }}>{L('Хабарландыру баптаулары', 'Настройки уведомлений')}</div>
           {PREFS.map(([k, l, sub]) => {

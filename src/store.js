@@ -155,3 +155,8 @@ export async function changePassword(userId, current, next) {
   if (!rec || rec.hash !== await hash(current)) throw new Error(t('Ағымдағы құпиясөз қате'));
   rec.hash = await hash(next); write(USERS, users);
 }
+
+/** Telegram bot linking (server mode only). */
+export const telegramStatus = () => api('GET', '/telegram/status');
+export const telegramLink = () => api('POST', '/telegram/link');
+export const telegramUnlink = () => api('DELETE', '/telegram');
